@@ -102,3 +102,7 @@ venv.bak/
 
 # mypy
 .mypy_cache/
+
+# Notebook CI artifacts
+artifacts/
+.pytest_cache/

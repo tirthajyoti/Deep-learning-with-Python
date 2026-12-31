@@ -22,7 +22,7 @@ class myCallback(tf.keras.callbacks.Callback):
     self.print_msg = print_msg
     
   def on_epoch_end(self, epoch, logs={}):
-    if(logs.get('acc')>self.acc_threshold):
+    if(logs.get('accuracy')>self.acc_threshold):
       if self.print_msg:
         print("\nReached 90% accuracy so cancelling the training!")
       self.model.stop_training = True
@@ -70,7 +70,7 @@ def compile_train_model(model,x_train, y_train, callbacks=None,
   """
   
   model_copy = model
-  model_copy.compile(optimizer=tf.keras.optimizers.Adam(lr=learning_rate),
+  model_copy.compile(optimizer=tf.keras.optimizers.Adam(learning_rate=learning_rate),
               loss='sparse_categorical_crossentropy',
               metrics=['accuracy'])
   
@@ -88,7 +88,7 @@ def plot_loss_acc(model,target_acc=0.9, title=None):
   """
   e=np.array(model.history.epoch)+1 # Add one to the list of epochs which is zero-indexed
   l=np.array(model.history.history['loss'])
-  a=np.array(model.history.history['acc'])
+  a=np.array(model.history.history['accuracy'])
   
   fig, ax1 = plt.subplots()
 
