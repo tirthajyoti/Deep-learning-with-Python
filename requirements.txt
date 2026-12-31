@@ -1,7 +1,7 @@
 # Python 3.12/3.13; CPU environment for modern TensorFlow and Keras.
 notebook>=7,<8
 ipykernel>=6,<8
-numpy>=2,<3
+numpy>=2,<2.6
 pandas>=2.2,<4
 matplotlib>=3.9,<4
 scikit-learn>=1.6,<2

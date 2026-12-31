@@ -40,7 +40,7 @@ class Trainer(object):
         """
         return "Hello, I am a neural net trainer!"
 
-   def read_csv(self, file,**kargs):
+    def read_csv(self, file,**kargs):
         """
         Reads a CSV file into a Pandas DataFrame
         You can use all the usual read_csv keywords 
