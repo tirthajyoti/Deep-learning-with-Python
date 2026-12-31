@@ -1,0 +1,21 @@
+# Notebook environment for Python 3.10/3.11 (legacy TensorFlow/Keras 2 APIs).
+# TF 2.12/Keras 2.12 retain more historical interfaces than Keras 3.
+# Some examples still need API migration; this is not a fully tested lockfile.
+# Colab-only google.colab cells require Colab, or local code replacements.
+# Graphviz's dot executable is required separately for Keras model diagrams.
+notebook
+ipykernel
+ipython
+numpy>=1.22,<1.24
+pandas<2
+matplotlib
+seaborn
+scikit-learn<1.4
+tensorflow==2.12.1
+keras==2.12.0
+keract
+joblib
+pillow
+opencv-python-headless<4.12
+pydot<2
+lxml
