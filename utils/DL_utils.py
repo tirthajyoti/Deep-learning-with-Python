@@ -111,3 +111,23 @@ def plot_loss_acc(model,target_acc=0.9, title=None):
     plt.title(title)
   plt.hlines(y=target_acc,xmin=1,xmax=e.max(),colors='k', linestyles='dashed',lw=3)
   plt.show()
+
+
+def build_regression_model(input_neurons=32, num_layers=1, architecture=(32,), input_dim=1, act_func='relu'):
+    """Build a dense regression network with a linear scalar output."""
+    if len(architecture) != num_layers:
+        raise ValueError("architecture must specify each hidden layer")
+    return tf.keras.Sequential([
+        tf.keras.Input(shape=(input_dim,)),
+        tf.keras.layers.Dense(input_neurons, activation=act_func),
+        *[tf.keras.layers.Dense(width, activation=act_func) for width in architecture],
+        tf.keras.layers.Dense(1),
+    ])
+
+
+def compile_train_regression_model(model, x_train, y_train, learning_rate=0.001,
+                                   batch_size=1, epochs=10, verbose=0):
+    """Fit the regression network using mean squared error."""
+    model.compile(optimizer=tf.keras.optimizers.Adam(learning_rate=learning_rate), loss='mse')
+    model.fit(x_train, y_train, batch_size=batch_size, epochs=epochs, verbose=verbose)
+    return model
