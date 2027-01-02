@@ -20,7 +20,7 @@ class myCallback(tf.keras.callbacks.Callback):
         self.print_msg = print_msg
 
     def on_epoch_end(self, epoch, logs={}):
-        if logs.get("acc") > self.acc_threshold:
+        if logs.get("accuracy") > self.acc_threshold:
             if self.print_msg:
                 print(
                     "\nReached {}% accuracy so cancelling the training!".format(
@@ -127,7 +127,7 @@ def compile_train_classification_model(
 
     model_copy = model
     model_copy.compile(
-        optimizer=tf.keras.optimizers.Adam(lr=learning_rate),
+        optimizer=tf.keras.optimizers.Adam(learning_rate=learning_rate),
         loss="sparse_categorical_crossentropy",
         metrics=["accuracy"],
     )
@@ -175,7 +175,7 @@ def compile_train_regression_model(
 
     model_copy = model
     model_copy.compile(
-        optimizer=tf.keras.optimizers.Adam(lr=learning_rate),
+        optimizer=tf.keras.optimizers.Adam(learning_rate=learning_rate),
         loss="mean_squared_error",
         metrics=["accuracy"],
     )
@@ -214,9 +214,9 @@ def plot_loss_acc(model, target_acc=0.9, title=None):
     l = np.array(model.history.history["loss"])
     # Check to see if loss metric is in the model history
     assert (
-        "acc" in model.history.history.keys()
+        "accuracy" in model.history.history.keys()
     ), "No accuracy metric found in the model history"
-    a = np.array(model.history.history["acc"])
+    a = np.array(model.history.history["accuracy"])
 
     fig, ax1 = plt.subplots()
 
@@ -259,14 +259,14 @@ def plot_train_val_acc(model, target_acc=0.9, title=None):
     )  # Add one to the list of epochs which is zero-indexed
     # Check to see if loss metric is in the model history
     assert (
-        "acc" in model.history.history.keys()
+        "accuracy" in model.history.history.keys()
     ), "No accuracy metric found in the model history"
-    a = np.array(model.history.history["acc"])
+    a = np.array(model.history.history["accuracy"])
     # Check to see if loss metric is in the model history
     assert (
-        "val_acc" in model.history.history.keys()
+        "val_accuracy" in model.history.history.keys()
     ), "No validation accuracy metric found in the model history"
-    va = np.array(model.history.history["val_acc"])
+    va = np.array(model.history.history["val_accuracy"])
 
     fig, ax1 = plt.subplots()
 
@@ -376,14 +376,14 @@ def train_CNN(
 
     # Optimizer and compilation
     model.compile(
-        loss="categorical_crossentropy", optimizer=RMSprop(lr=0.001), metrics=["acc"]
+        loss="categorical_crossentropy", optimizer=RMSprop(learning_rate=0.001), metrics=["accuracy"]
     )
 
     # Total sample count
     total_sample = train_generator.n
 
     # Training
-    model.fit_generator(
+    model.fit(
         train_generator,
         callbacks=callbacks,
         steps_per_epoch=int(total_sample / batch_size),
@@ -424,7 +424,7 @@ def train_CNN_keras(
     from keras.layers import Dense, Dropout, Flatten
     from keras.models import Sequential
     from keras.optimizers import RMSprop
-    from keras.preprocessing.image import ImageDataGenerator
+    from tensorflow.keras.preprocessing.image import ImageDataGenerator
 
     # ImageDataGenerator object instance with scaling
     train_datagen = ImageDataGenerator(rescale=1 / 255)
@@ -472,14 +472,14 @@ def train_CNN_keras(
 
     # Optimizer and compilation
     model.compile(
-        loss="categorical_crossentropy", optimizer=RMSprop(lr=0.001), metrics=["acc"]
+        loss="categorical_crossentropy", optimizer=RMSprop(learning_rate=0.001), metrics=["accuracy"]
     )
 
     # Total sample count
     total_sample = train_generator.n
 
     # Training
-    model.fit_generator(
+    model.fit(
         train_generator,
         steps_per_epoch=int(total_sample / batch_size),
         epochs=num_epochs,
@@ -502,7 +502,7 @@ def preprocess_image(img_path, model=None, rescale=255, resize=(256, 256)):
     Returns:
             img: A processed image.
     """
-    from keras.preprocessing.image import img_to_array, load_img
+    from keras.utils import img_to_array, load_img
     import cv2
     import numpy as np
 
@@ -540,7 +540,7 @@ def pred_prob_with_model(img_path, model, rescale=255, resize=(256, 256)):
             pred: A prediction vector (Numpy array).
                   Could be either classes or probabilities depending on the model.
     """
-    from keras.preprocessing.image import img_to_array, load_img
+    from keras.utils import img_to_array, load_img
     import cv2
 
     assert type(img_path) == str, "Image path must be a string"
@@ -578,7 +578,7 @@ def pred_class_with_model(img_path, model, rescale=255, resize=(256, 256)):
             pred: A prediction vector (Numpy array).
                   Could be either classes or probabilities depending on the model.
     """
-    from keras.preprocessing.image import img_to_array, load_img
+    from keras.utils import img_to_array, load_img
     import cv2
 
     assert type(img_path) == str, "Image path must be a string"

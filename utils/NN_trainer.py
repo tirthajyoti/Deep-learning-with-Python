@@ -40,7 +40,7 @@ class Trainer(object):
         """
         return "Hello, I am a neural net trainer!"
 
-   def read_csv(self, file,**kargs):
+    def read_csv(self, file,**kargs):
         """
         Reads a CSV file into a Pandas DataFrame
         You can use all the usual read_csv keywords 
@@ -246,17 +246,17 @@ class Trainer(object):
             scalerx = MinMaxScaler()
             scalery = MinMaxScaler()
             X_train_scaled = scalerx.fit_transform(X_train)
-            X_test_scaled = scalerx.fit_transform(X_test)
+            X_test_scaled = scalerx.transform(X_test)
             y_train_scaled = scalery.fit_transform(y_train.values.reshape(-1, 1))
-            y_test_scaled = scalery.fit_transform(y_test.values.reshape(-1, 1))
+            y_test_scaled = scalery.transform(y_test.values.reshape(-1, 1))
         # Standard scaler from Scikit-learn
         elif scaler_type == "Standard":
             scalerx = StandardScaler()
             scalery = StandardScaler()
             X_train_scaled = scalerx.fit_transform(X_train)
-            X_test_scaled = scalerx.fit_transform(X_test)
+            X_test_scaled = scalerx.transform(X_test)
             y_train_scaled = scalery.fit_transform(y_train.values.reshape(-1, 1))
-            y_test_scaled = scalery.fit_transform(y_test.values.reshape(-1, 1))
+            y_test_scaled = scalery.transform(y_test.values.reshape(-1, 1))
         # No scaling
         elif scaler_type is None:
             X_train_scaled = X_train
@@ -342,12 +342,12 @@ class Trainer(object):
             print("Data preparation not done yet. Cannot train!")
             return None
         
-        from keras.optimizers import adam
+        from keras.optimizers import Adam
 
         if model is None:
             model = self.model
 
-        optimizer = adam(lr=lr)
+        optimizer = Adam(learning_rate=lr)
         model.compile(loss="mse", optimizer=optimizer, metrics=["mse"])
 
         X_train_scaled = self.train["X_train_scaled"]
@@ -379,7 +379,7 @@ class Trainer(object):
 
         n_epochs = self.history.params["epochs"]
         x = np.arange(1, n_epochs + 1)
-        y = np.sqrt(self.history.history["mean_squared_error"])
+        y = np.sqrt(self.history.history["mse"])
 
         plt.figure(figsize=(9, 5))
         plt.title(f"Training RMSE plot", fontsize=17)
@@ -465,7 +465,7 @@ class Trainer(object):
         pred_scaled = model.predict(transformed_array)
         pred = scalery.inverse_transform(pred_scaled)
 
-        return round(float(pred), rounding)
+        return round(float(pred.item()), rounding)
 
     def rmse_error(self, X_test, y_test, rescale=True):
         """
@@ -581,7 +581,7 @@ class Trainer(object):
 
         config = self.model.get_config()
         if type(config)==dict:
-            d = config['layers']
+            d = [layer for layer in config['layers'] if layer["class_name"] != "InputLayer"]
         else:
             d = config
         num_layers = len(d)

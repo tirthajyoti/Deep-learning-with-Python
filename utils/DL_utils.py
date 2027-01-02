@@ -22,7 +22,7 @@ class myCallback(tf.keras.callbacks.Callback):
     self.print_msg = print_msg
     
   def on_epoch_end(self, epoch, logs={}):
-    if(logs.get('acc')>self.acc_threshold):
+    if(logs.get('accuracy')>self.acc_threshold):
       if self.print_msg:
         print("\nReached 90% accuracy so cancelling the training!")
       self.model.stop_training = True
@@ -70,7 +70,7 @@ def compile_train_model(model,x_train, y_train, callbacks=None,
   """
   
   model_copy = model
-  model_copy.compile(optimizer=tf.keras.optimizers.Adam(lr=learning_rate),
+  model_copy.compile(optimizer=tf.keras.optimizers.Adam(learning_rate=learning_rate),
               loss='sparse_categorical_crossentropy',
               metrics=['accuracy'])
   
@@ -88,7 +88,7 @@ def plot_loss_acc(model,target_acc=0.9, title=None):
   """
   e=np.array(model.history.epoch)+1 # Add one to the list of epochs which is zero-indexed
   l=np.array(model.history.history['loss'])
-  a=np.array(model.history.history['acc'])
+  a=np.array(model.history.history['accuracy'])
   
   fig, ax1 = plt.subplots()
 
@@ -111,3 +111,23 @@ def plot_loss_acc(model,target_acc=0.9, title=None):
     plt.title(title)
   plt.hlines(y=target_acc,xmin=1,xmax=e.max(),colors='k', linestyles='dashed',lw=3)
   plt.show()
+
+
+def build_regression_model(input_neurons=32, num_layers=1, architecture=(32,), input_dim=1, act_func='relu'):
+    """Build a dense regression network with a linear scalar output."""
+    if len(architecture) != num_layers:
+        raise ValueError("architecture must specify each hidden layer")
+    return tf.keras.Sequential([
+        tf.keras.Input(shape=(input_dim,)),
+        tf.keras.layers.Dense(input_neurons, activation=act_func),
+        *[tf.keras.layers.Dense(width, activation=act_func) for width in architecture],
+        tf.keras.layers.Dense(1),
+    ])
+
+
+def compile_train_regression_model(model, x_train, y_train, learning_rate=0.001,
+                                   batch_size=1, epochs=10, verbose=0):
+    """Fit the regression network using mean squared error."""
+    model.compile(optimizer=tf.keras.optimizers.Adam(learning_rate=learning_rate), loss='mse')
+    model.fit(x_train, y_train, batch_size=batch_size, epochs=epochs, verbose=verbose)
+    return model

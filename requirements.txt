@@ -1,0 +1,17 @@
+# Python 3.12/3.13; CPU environment for modern TensorFlow and Keras.
+notebook>=7,<8
+ipykernel>=6,<8
+numpy>=2,<2.6
+pandas>=2.2,<4
+matplotlib>=3.9,<4
+scikit-learn>=1.6,<2
+tensorflow-cpu>=2.22,<2.23
+keras>=3,<4
+pillow>=11,<14
+tqdm>=4,<5
+seaborn>=0.13,<1
+joblib>=1.4,<2
+opencv-python-headless>=4.12,<6
+pydot>=3,<5
+lxml>=5,<7
+scikeras>=0.13,<1
